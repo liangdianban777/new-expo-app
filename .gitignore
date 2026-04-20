@@ -38,6 +38,6 @@ yarn-error.*
 
 app-example
 
-# generated native folders
+# 启用 CNG, 不维护原生目录, 仅在需要时（例如调试或构建时）生成短生命周期的原生项目. 相关文档：https://docs.expo.dev/workflow/continuous-native-generation/
 /ios
 /android
