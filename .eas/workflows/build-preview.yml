@@ -1,0 +1,14 @@
+name: Preview Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  preview_build:
+    type: build
+    params:
+      platform: all
+      profile: preview

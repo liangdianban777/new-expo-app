@@ -1,50 +1,59 @@
-# Welcome to your Expo app 👋
+# 示例 Demo 的 EAS 自动构建与发布
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+这个项目已经接入 EAS 的基础配置，仓库内现在包含：
 
-## Get started
+- `eas.json`：定义 `development`、`preview`、`production` 三个构建 profile
+- `.eas/workflows/build-preview.yml`：推送到 `main` 时自动触发预发构建
+- `.eas/workflows/release.yml`：推送 `v*` tag 或手动触发时，自动构建并提交 iOS/Android 生产包
 
-1. Install dependencies
+当前约定很直接：
 
-   ```bash
-   npm install
-   ```
+- `preview` 和 `development` 使用 `APP_ENV=test`
+- `production` 使用 `APP_ENV=production`
+- 生产构建开启 `autoIncrement`
 
-2. Start the app
+## 首次接入要做的事
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+仓库里还没有真实的 Expo `projectId`，所以第一次需要你在本地把项目绑定到 Expo 项目：
 
 ```bash
-npm run reset-project
+npx eas-cli@latest login
+npx eas-cli@latest init
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+执行后，Expo 会把真实项目 ID 写回配置。这个 ID 是线上真实资源标识，不能在仓库里凭空猜。
 
-## Learn more
+如果你要启用自动提交到 TestFlight 和 Google Play，还需要先完成各平台凭证配置：
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx eas-cli@latest credentials
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+然后确认 App Store Connect 和 Google Play 的提交权限已经在 Expo 侧配置完成。
 
-## Join the community
+## 自动化规则
 
-Join our community of developers creating universal apps.
+`main` 分支：
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- 触发 `.eas/workflows/build-preview.yml`
+- 自动跑双平台 `preview` 构建
+
+`v*` tag：
+
+- 触发 `.eas/workflows/release.yml`
+- 自动分别构建 iOS 和 Android 的 `production` 包
+- 构建成功后自动执行提交
+
+如果你不想用 tag 发版，也可以在 Expo 控制台里手动触发 `Production Release` 工作流。
+
+## 本地手动命令
+
+```bash
+npm run eas:build:preview
+npm run eas:build:production
+npm run eas:submit:production
+```
+
+## 建议的发布节奏
+
+平时把测试代码合到 `main`，让 EAS 自动产出 `preview` 包。需要正式发版时，先更新版本号，再推一个 `v1.0.1` 这种 tag，EAS 就会自动走生产构建和提交流程。

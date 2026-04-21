@@ -43,6 +43,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "appEnv": "test",
+      "backendConfig": {
+        "apiBaseUrl": "https://test-api.example.com",
+        "webBaseUrl": "https://test.example.com"
+      },
+      "router": {},
+      "eas": {
+        "projectId": "a54b044c-f7dd-48fc-98b1-08ec077e6f97"
+      }
+    },
+    "owner": "xinzonghan007"
   }
 }

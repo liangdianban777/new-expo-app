@@ -32,6 +32,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     ...baseConfig,
     extra: {
+      ...baseConfig.extra,
       appEnv: getAppEnv(),
       backendConfig: getBackendConfig(),
     },
